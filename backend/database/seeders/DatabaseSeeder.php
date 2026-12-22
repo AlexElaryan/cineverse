@@ -26,7 +26,7 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         DB::transaction(function (): void {
-            foreach ([['Super Admin', 'super-admin'], ['Admin', 'admin'], ['Content Manager', 'content-manager']] as [$name, $slug]) {
+            foreach ([['Super Admin', 'super-admin'], ['Admin', 'admin'], ['Content Manager', 'content-manager'], ['Customer', 'customer']] as [$name, $slug]) {
                 Role::query()->firstOrCreate(['slug' => $slug], ['name' => $name]);
             }
 

@@ -55,4 +55,11 @@ class Movie extends Model
     {
         return $this->morphMany(Review::class, 'reviewable');
     }
+
+    public function resolveRouteBinding($value, $field = null)
+    {
+        return $this->where(function ($query) use ($value) {
+            $query->where('id', $value)->orWhere('slug', $value);
+        })->firstOrFail();
+    }
 }

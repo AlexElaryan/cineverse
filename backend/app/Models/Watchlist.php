@@ -12,7 +12,7 @@ class Watchlist extends Model
 {
     use HasFactory, HasUuids;
 
-    protected $fillable = ['user_id'];
+    protected $fillable = ['user_id', 'watchable_type', 'watchable_id'];
 
     public function user(): BelongsTo
     {

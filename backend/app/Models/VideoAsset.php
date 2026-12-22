@@ -13,7 +13,7 @@ class VideoAsset extends Model
     use HasFactory, HasUuids, SoftDeletes;
 
     protected $fillable = [
-        'provider', 'provider_asset_id', 'status', 'subtitles',
+        'provider', 'provider_asset_id', 'assetable_type', 'assetable_id', 'status', 'subtitles',
         'duration_seconds', 'thumbnail_url', 'processing_completed_at',
     ];
 

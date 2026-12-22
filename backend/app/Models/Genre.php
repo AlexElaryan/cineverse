@@ -27,4 +27,11 @@ class Genre extends Model
     {
         return $this->belongsToMany(Series::class, 'series_genre')->withTimestamps();
     }
+
+    public function resolveRouteBinding($value, $field = null)
+    {
+        return $this->where(function ($query) use ($value) {
+            $query->where('id', $value)->orWhere('slug', $value);
+        })->firstOrFail();
+    }
 }

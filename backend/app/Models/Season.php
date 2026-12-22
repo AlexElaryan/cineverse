@@ -30,4 +30,11 @@ class Season extends Model
     {
         return $this->hasMany(Episode::class);
     }
+
+    public function resolveRouteBinding($value, $field = null)
+    {
+        return $this->where(function ($query) use ($value) {
+            $query->where('id', $value);
+        })->firstOrFail();
+    }
 }

@@ -1,0 +1,14 @@
+<?php
+
+namespace App\Policies;
+
+use App\Models\User;
+use App\Models\Watchlist;
+
+class WatchlistPolicy
+{
+    public function delete(User $user, Watchlist $watchlist): bool
+    {
+        return $watchlist->user_id === $user->id;
+    }
+}
