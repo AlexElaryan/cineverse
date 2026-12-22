@@ -3,7 +3,7 @@
 namespace App\Filament\Resources\VideoAssets\Pages;
 
 use App\Filament\Resources\VideoAssets\VideoAssetResource;
-use Filament\Actions\CreateAction;
+use Filament\Actions\Action;
 use Filament\Resources\Pages\ManageRecords;
 
 class ManageVideoAssets extends ManageRecords
@@ -13,7 +13,10 @@ class ManageVideoAssets extends ManageRecords
     protected function getHeaderActions(): array
     {
         return [
-            CreateAction::make(),
+            Action::make('upload')
+                ->label('Upload video')
+                ->icon('heroicon-o-arrow-up-tray')
+                ->url(UploadStreamVideo::getUrl()),
         ];
     }
 }

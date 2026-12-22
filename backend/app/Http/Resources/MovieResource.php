@@ -27,6 +27,7 @@ class MovieResource extends JsonResource
             'poster_url' => PublicMediaUrl::resolve($this->poster_url),
             'backdrop_url' => PublicMediaUrl::resolve($this->backdrop_url),
             'trailer_url' => $this->trailer_url,
+            'playback_video_id' => $this->whenLoaded('videoAssets', fn () => $this->videoAssets->first()?->id),
             'genres' => GenreResource::collection($this->whenLoaded('genres')),
         ];
     }

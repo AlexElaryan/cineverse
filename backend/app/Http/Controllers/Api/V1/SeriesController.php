@@ -83,6 +83,10 @@ class SeriesController extends Controller
         $episodes = Episode::query()
             ->where('season_id', $season->id)
             ->where('is_published', true)
+            ->with(['season.series', 'videoAssets' => fn ($query) => $query
+                ->readyForPlayback()
+                ->select(['id', 'assetable_id', 'assetable_type'])
+                ->latest()])
             ->orderBy('episode_number')
             ->paginate(min(max(request()->integer('per_page', 50), 1), 100))
             ->withQueryString();

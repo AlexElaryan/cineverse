@@ -229,6 +229,11 @@ class ApiFoundationTest extends TestCase
         $this->actingAs($user)
             ->deleteJson('/api/v1/user/watchlist/'.$watchlist->id)
             ->assertOk();
+
+        $draft = Movie::factory()->create(['is_published' => false]);
+        $this->actingAs($user)
+            ->postJson('/api/v1/user/watchlist', ['movie_id' => $draft->id])
+            ->assertNotFound();
     }
 
     public function test_watch_history_tracking_update_and_ownership(): void
@@ -299,6 +304,25 @@ class ApiFoundationTest extends TestCase
         $this->getJson('/api/v1/movies/'.$movie->id.'/reviews')
             ->assertOk()
             ->assertJsonCount(1, 'data');
+
+        $this->actingAs($user)
+            ->patchJson('/api/v1/reviews/'.$review->id, [
+                'rating' => 9,
+                'body' => 'Updated review.',
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.status', 'pending');
+        $this->actingAs(User::factory()->create())
+            ->deleteJson('/api/v1/reviews/'.$review->id)
+            ->assertForbidden();
+        $this->actingAs($user)
+            ->deleteJson('/api/v1/reviews/'.$review->id)
+            ->assertOk();
+
+        $draft = Movie::factory()->create(['is_published' => false]);
+        $this->actingAs($user)
+            ->postJson('/api/v1/reviews', ['movie_id' => $draft->id, 'rating' => 8])
+            ->assertNotFound();
     }
 
     public function test_reviews_require_authentication(): void

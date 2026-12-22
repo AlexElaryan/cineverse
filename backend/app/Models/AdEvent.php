@@ -12,7 +12,7 @@ class AdEvent extends Model
     use HasFactory, HasUuids;
 
     protected $fillable = [
-        'advertisement_id', 'ad_placement_id', 'user_id', 'event_type',
+        'event_id', 'advertisement_id', 'ad_placement_id', 'user_id', 'event_type',
         'session_id', 'ip_hash', 'user_agent_hash', 'occurred_at',
     ];
 

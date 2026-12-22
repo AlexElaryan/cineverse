@@ -100,6 +100,18 @@ Search response shape:
 
 ## Authenticated user endpoints
 
+### Watch history and playback
+
+Playback is public only for published movies or published episodes whose Cloudflare Stream asset has finished processing. Requesting a playback session returns a signed player URL with a one-hour expiry. Provider IDs, account credentials, and upload URLs are not part of public catalog responses.
+
+When `VIDEO_STREAM_DRIVER=local`, playback returns an HTML5 stream URL and no signed expiry. The stream endpoint supports HTTP Range requests and rejects unpublished content and missing private files.
+
+```http
+GET /api/v1/videos/{video_asset}/playback
+```
+
+Playback is rate-limited to 30 requests per minute per client. Unpublished, unready, or missing assets return `404`; provider configuration or upstream failures return `503` or `502`.
+
 ### Watchlist
 
 ```http
@@ -144,6 +156,65 @@ Track a movie:
 ```
 
 Track an episode with `episode_id` instead of `movie_id`.
+Progress saves from the player are throttled to meaningful position changes and are sent on pause and completion. `duration_seconds` is included when the player reports a duration.
+
+### Account management
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| PATCH | `/auth/password` | Change password using the current password |
+| DELETE | `/auth/account` | Soft-delete the authenticated account after password confirmation |
+| GET | `/user/reviews` | List the authenticated user's reviews |
+| PATCH | `/reviews/{review}` | Update the owner's review |
+| DELETE | `/reviews/{review}` | Delete the owner's review |
+| DELETE | `/user/history/{history}` | Remove a watch-history item |
+
+### Advertising and public settings
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/advertisements/placement/{slug}?locale=en` | Return active direct or provider-bound campaign metadata |
+| POST | `/advertisements/{advertisement}/impression` | Record an idempotent visible impression |
+| GET | `/advertisements/{advertisement}/click` | Record a click and redirect to the stored advertiser destination |
+| GET | `/settings/public` | Return allowlisted public website settings |
+
+Impression requests require a UUID `event_id`. Campaign providers remain direct, AdSense, or IMA; AdSense and IMA scripts are not loaded unless separately configured and consented.
+
+### Administration video uploads
+
+These endpoints require an authenticated user with the Super Admin, Admin, or Content Manager role. They are for the Filament upload UI; ordinary users cannot create or inspect upload sessions.
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/admin/video-assets/content-options?type=movie&q=...` | Search assignable movies or episodes (`type` is `movie` or `episode`) |
+| POST | `/admin/video-assets/local-uploads` | Upload a local development video as multipart form data |
+| POST | `/admin/video-assets/uploads` | Create a Cloudflare direct TUS upload session and asset record |
+| GET | `/admin/video-assets/{id}/upload-session` | Retrieve the encrypted, resumable upload URL |
+| GET | `/admin/video-assets/{id}/status` | Read administrative processing status |
+| POST | `/admin/video-assets/{id}/complete` | Mark the client upload complete; webhook confirms readiness |
+| POST | `/admin/video-assets/{id}/retry` | Create a new session for a failed upload |
+| POST | `/admin/video-assets/{id}/refresh` | Synchronize status and available Cloudflare captions |
+| DELETE | `/admin/video-assets/{id}` | Super Admin only; delete the provider asset and soft-delete its record |
+
+Create an upload session with metadata only. The browser then sends the video directly to Cloudflare via TUS; video bytes are not proxied through Laravel.
+
+```http
+POST /api/v1/admin/video-assets/uploads
+Content-Type: application/json
+
+{
+  "name": "Community short film",
+  "assetable_type": "movie",
+  "assetable_id": "movie-uuid",
+  "file_name": "community-short.mp4",
+  "file_type": "video/mp4",
+  "file_size": 73400320
+}
+```
+
+The session response includes a one-time `upload_url` for the authenticated admin UI. Treat it as a capability URL; never log or persist it in browser storage. The server stores it encrypted to support resuming the same upload.
+
+Cloudflare posts status events to `POST /api/v1/webhooks/cloudflare/stream`. The endpoint verifies `Webhook-Signature` against the raw body, rejects stale signatures, and is idempotent. Set the webhook signing secret in the backend environment.
 
 ### Reviews
 

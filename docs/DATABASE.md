@@ -26,7 +26,7 @@
 | episodes | Episode metadata and ordering |
 | movie_genre | Movie/category junction |
 | series_genre | Series/category junction |
-| video_assets | Provider-neutral video provider and provider ID |
+| video_assets | Provider metadata, upload/processing state, and Cloudflare identifiers |
 | watch_history | User position and completion per movie/episode |
 | watchlists | Saved movies and series |
 | reviews | Ratings and moderated text |
@@ -49,3 +49,11 @@ Movies and series use UUIDs plus unique slugs for SEO-friendly public URLs. Prov
 - `User` belongs to many `Role` records through `role_user`.
 - `Movie` and `Series` have polymorphic watchlist and review associations.
 - `AdPlacement` has many `Advertisement` and `AdEvent` records.
+
+## Video asset processing
+
+The forward-only video streaming migration adds a nullable display name, processing percentage, a separate playback-ready flag, provider metadata JSON, error details, and the last provider sync timestamp. The resumable TUS upload URL is stored using Laravel's encrypted cast and is hidden from model serialization. Only a valid Cloudflare status sync can mark an asset playback-ready; manual Filament edits cannot set readiness or provider status.
+
+`status` tracks `pending`, `uploading`, `processing`, `ready`, or `error`. Playback additionally requires `playback_ready = true` and a published movie or published episode in a published series. Caption metadata is synchronized from Cloudflare Stream rather than populated with guessed subtitle URLs. Video bytes remain in the provider, never in the database.
+
+Local streaming adds private file path metadata, original filename, MIME type, size, and SHA-256 integrity metadata. Private files are stored outside public web paths and are served only through the publication-checked stream endpoint.

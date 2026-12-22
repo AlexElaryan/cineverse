@@ -24,7 +24,7 @@ class WatchlistRequest extends FormRequest
     public function watchable(): Movie|Series
     {
         return $this->validated('movie_id')
-            ? Movie::query()->where('id', $this->validated('movie_id'))->firstOrFail()
-            : Series::query()->where('id', $this->validated('series_id'))->firstOrFail();
+            ? Movie::query()->where('id', $this->validated('movie_id'))->where('is_published', true)->firstOrFail()
+            : Series::query()->where('id', $this->validated('series_id'))->where('is_published', true)->firstOrFail();
     }
 }

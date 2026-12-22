@@ -18,6 +18,11 @@ class ReviewResource extends JsonResource
                 'id' => $this->user->id,
                 'name' => $this->user->name,
             ]),
+            'reviewable' => $this->whenLoaded('reviewable', fn () => [
+                'id' => $this->reviewable->id,
+                'type' => class_basename($this->reviewable),
+                'title' => $this->reviewable->title,
+            ]),
             'created_at' => $this->created_at,
         ];
     }

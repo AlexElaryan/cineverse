@@ -154,6 +154,23 @@ class DatabaseSeeder extends Seeder
                 ],
             );
 
+            foreach ([
+                'movie-catalog' => 'Movie catalog',
+                'series-catalog' => 'Series catalog',
+                'movie-detail' => 'Movie details',
+                'series-detail' => 'Series details',
+            ] as $slug => $name) {
+                AdPlacement::query()->updateOrCreate(
+                    ['slug' => $slug],
+                    [
+                        'name' => $name,
+                        'provider' => 'direct',
+                        'configuration' => ['format' => 'banner'],
+                        'is_active' => true,
+                    ],
+                );
+            }
+
             Advertisement::query()->updateOrCreate(
                 ['title' => 'Cineverse Development Campaign'],
                 [

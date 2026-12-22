@@ -11,4 +11,9 @@ class WatchHistoryPolicy
     {
         return $history->user_id === $user->id;
     }
+
+    public function delete(User $user, WatchHistory $history): bool
+    {
+        return $history->user_id === $user->id;
+    }
 }

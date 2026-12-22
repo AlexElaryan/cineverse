@@ -12,9 +12,12 @@ class MovieController extends Controller
 {
     public function index(Request $request): AnonymousResourceCollection
     {
+        $readyAssets = fn ($query) => $query->readyForPlayback()
+            ->select(['id', 'assetable_id', 'assetable_type'])
+            ->latest();
         $query = Movie::query()
             ->where('is_published', true)
-            ->with(['genres']);
+            ->with(['genres', 'videoAssets' => $readyAssets]);
 
         if ($search = trim((string) $request->query('q', ''))) {
             $query->where(function ($builder) use ($search) {
@@ -56,6 +59,11 @@ class MovieController extends Controller
     {
         abort_unless($movie->is_published, 404);
 
-        return new MovieResource($movie->load(['genres']));
+        return new MovieResource($movie->load([
+            'genres',
+            'videoAssets' => fn ($query) => $query->readyForPlayback()
+                ->select(['id', 'assetable_id', 'assetable_type'])
+                ->latest(),
+        ]));
     }
 }

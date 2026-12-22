@@ -12,6 +12,7 @@ use Filament\Actions\ViewAction;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
@@ -63,6 +64,8 @@ class AdvertisementResource extends Resource
                 TextInput::make('destination_url')->url()->maxLength(255),
                 TextInput::make('vast_url')->url()->label('VAST tag URL')->maxLength(255)->columnSpanFull(),
                 TextInput::make('priority')->numeric()->minValue(0)->default(0)->required(),
+                TagsInput::make('locale_targets')->placeholder('en, ru, hy')->helperText('Leave empty for all supported locales'),
+                TextInput::make('impression_limit')->numeric()->minValue(1)->nullable()->helperText('Optional total direct-impression limit'),
                 DateTimePicker::make('starts_at'),
                 DateTimePicker::make('ends_at')->afterOrEqual('starts_at'),
                 Toggle::make('is_active')->default(false),

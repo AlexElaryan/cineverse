@@ -24,8 +24,22 @@ Catalog services are in [frontend/services/catalog.ts](/home/arnology/Documents/
 Authentication uses [frontend/services/auth.ts](/home/arnology/Documents/cineverse/frontend/services/auth.ts).
 Watchlist and history use [frontend/services/user.ts](/home/arnology/Documents/cineverse/frontend/services/user.ts).
 
-Browser authentication requests use `credentials: "include"` and initialize `/sanctum/csrf-cookie` before login, registration, and logout.
+Browser authentication requests use `credentials: "include"` and initialize `/sanctum/csrf-cookie` before login, registration, and logout. Mutating requests send Laravel's `X-XSRF-TOKEN` cookie as a CSRF header.
 
-## Not yet connected
+## Playback
 
-The backend does not expose video assets in public movie or series resources. The UI therefore does not create fake playback controls. Cloudflare playback and watch-progress controls should be integrated after that asset API is implemented.
+Published movie and episode resources include `playback_video_id` only when a ready Cloudflare Stream asset exists. The localized `/[locale]/watch/[videoAssetId]` page requests a short-lived signed player URL and uses Cloudflare's React Stream Player SDK for media events, captions, and standard quality/playback controls.
+
+With `VIDEO_STREAM_DRIVER=local`, the player receives `player_type: "html5"` and uses the private Range-enabled stream endpoint. Cloudflare remains the player when `player_type: "cloudflare"`.
+
+Authenticated viewers save progress through the existing watch-history API. The home page's Continue Watching section uses real incomplete history records; guests do not see that section.
+
+## Tests and checks
+
+```bash
+cd frontend
+npm test
+npm run lint
+npm run typecheck
+npm run build
+```

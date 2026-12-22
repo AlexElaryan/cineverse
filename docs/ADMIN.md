@@ -50,6 +50,13 @@ must not be used in production.
 - **Moderation and settings:** review status moderation, plus generic key/value
   website settings stored in the existing settings table.
 
+With `VIDEO_STREAM_DRIVER=local`, Video Assets uploads are private multipart
+uploads stored in Laravel storage and become immediately ready for published
+content. Cloudflare TUS uploads remain available with
+`VIDEO_STREAM_DRIVER=cloudflare`. Direct-ad campaigns can include locale
+targets and optional impression limits; AdSense and IMA configurations remain
+inactive unless external credentials or valid VAST sources are explicitly set.
+
 Movie, series, season, and episode image uploads use Laravel's `public` storage
 disk. For local development, create the public storage symlink once:
 

@@ -7,6 +7,7 @@ use App\Http\Requests\UpdateWatchHistoryRequest;
 use App\Http\Requests\WatchHistoryRequest;
 use App\Http\Resources\WatchHistoryResource;
 use App\Models\WatchHistory;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -17,7 +18,7 @@ class WatchHistoryController extends Controller
     public function index(Request $request): AnonymousResourceCollection
     {
         $history = $request->user()->watchHistory()
-            ->with(['movie', 'episode'])
+            ->with($this->historyRelations())
             ->orderByDesc('last_watched_at')
             ->paginate(min(max($request->integer('per_page', 12), 1), 50))
             ->withQueryString();
@@ -44,7 +45,7 @@ class WatchHistoryController extends Controller
             ],
         );
 
-        $history->load(['movie', 'episode']);
+        $history->load($this->historyRelations());
 
         return (new WatchHistoryResource($history))
             ->additional(['message' => 'Watch progress saved'])
@@ -60,10 +61,37 @@ class WatchHistoryController extends Controller
             $request->validated(),
             ['last_watched_at' => now()],
         ));
-        $history->load(['movie', 'episode']);
+        $history->load($this->historyRelations());
 
         return (new WatchHistoryResource($history))
             ->additional(['message' => 'Watch progress updated'])
             ->response();
+    }
+
+    public function destroy(Request $request, WatchHistory $history): JsonResponse
+    {
+        Gate::authorize('delete', $history);
+        $history->delete();
+
+        return response()->json([
+            'data' => null,
+            'message' => 'Watch history removed',
+        ]);
+    }
+
+    private function historyRelations(): array
+    {
+        return [
+            'movie.genres',
+            'movie.videoAssets' => fn (Relation $query) => $query
+                ->readyForPlayback()
+                ->select(['id', 'assetable_id', 'assetable_type'])
+                ->latest(),
+            'episode.season.series',
+            'episode.videoAssets' => fn (Relation $query) => $query
+                ->readyForPlayback()
+                ->select(['id', 'assetable_id', 'assetable_type'])
+                ->latest(),
+        ];
     }
 }
